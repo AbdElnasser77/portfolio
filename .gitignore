@@ -1,0 +1,11 @@
+node_modules/
+.next/
+out/
+next-env.d.ts
+*.tsbuildinfo
+.env*
+.DS_Store
+private-terms.local.txt
+
+# Planning notes. They mention work the site leaves out on purpose.
+docs/
