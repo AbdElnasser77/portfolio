@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { profile } from "@/content/profile";
 import { projects } from "@/content/projects";
 import type { CaseStudy, Profile, Project } from "@/content/types";
-import { contactLinks, problemsWith, statusLabel } from "@/lib/content";
+import { GROUPS, contactLinks, months, period, problemsWith, projectsUsing, statusLabel } from "@/lib/content";
 
 const caseStudy: CaseStudy = {
   problem: ["A problem."],
@@ -15,12 +15,14 @@ const caseStudy: CaseStudy = {
 const base: Project = {
   slug: "sample",
   name: "Sample",
+  group: "personal",
   status: "personal",
   kind: "Web app",
   year: "2026",
   summary: "A sample.",
   role: "Everything",
   stack: ["React"],
+  color: "#0f5f66",
 };
 
 const internal: Project = { ...base, status: "internal", note: "Runs inside a company.", caseStudy };
@@ -37,10 +39,14 @@ describe("the real content", () => {
     expect(missing).toEqual([]);
   });
 
-  it("has at least one live and one internal project", () => {
-    const statuses = projects.map((p) => p.status);
-    expect(statuses).toContain("live");
-    expect(statuses).toContain("internal");
+  it("lists the experience newest first, and only once each has started", () => {
+    const starts = profile.experience.map((e) => months(e.from));
+    expect(starts).toEqual([...starts].sort((a, b) => b - a));
+    for (const e of profile.experience) if (e.to) expect(months(e.to), e.role).toBeGreaterThan(months(e.from));
+  });
+
+  it("puts something in every group", () => {
+    for (const { id, title } of GROUPS) expect(projects.filter((p) => p.group === id), title).not.toHaveLength(0);
   });
 });
 
@@ -57,8 +63,12 @@ describe("problemsWith", () => {
     ["a live project without a link", { ...base, status: "live" }, /live.*https/i],
     ["a live project with an insecure link", { ...base, status: "live", url: "http://a.example" }, /live.*https/i],
     ["an unreleased project with a link", { ...base, status: "soon", url: "https://a.example" }, /launching soon.*link/i],
+    ["a project with a link that is still to come", { ...base, status: "pending", url: "https://a.example" }, /link coming soon.*link/i],
     ["a slug that breaks addresses", { ...base, slug: "My Project" }, /slug/i],
     ["an image without a description", { ...base, image: { src: "/a.webp", alt: " ", width: 1, height: 1 } }, /alt/i],
+    ["a recreated screen outside the web apps", { ...base, mock: "inbox" }, /web app/],
+    ["a colour written another way", { ...base, color: "green" }, /color/],
+    ["a missing colour", { ...base, color: undefined } as unknown as Project, /color/],
     ["a team project shown as solo work", { ...base, status: "team", role: "Built it" }, /team/i],
     [
       "a diagram arrow to nowhere",
@@ -89,6 +99,41 @@ describe("problemsWith", () => {
   });
 });
 
+describe("dates", () => {
+  it("shows months, years, and what is still going on", () => {
+    expect(period("2021-09", "2025-07")).toBe("Sep 2021 – Jul 2025");
+    expect(period("2025-08")).toBe("Aug 2025 – now");
+    expect(period("2024")).toBe("2024 – now");
+  });
+
+  it("counts a year from its January", () => {
+    expect(months("2025-08") - months("2024")).toBe(19);
+  });
+
+  it("refuses anything else", () => {
+    for (const bad of ["2025-13", "2025-8", "Aug 2025", ""]) expect(() => months(bad)).toThrow();
+  });
+});
+
+describe("projectsUsing", () => {
+  const made = [
+    { ...base, name: "Shop", stack: ["React", "Express"] },
+    { ...base, name: "Blog", stack: ["Angular"] },
+    { ...base, name: "Chat", stack: ["Express", "React"] },
+  ];
+  const names = (skill: string) => projectsUsing(skill, made).map((p) => p.name);
+
+  it("finds the projects that list a skill", () => {
+    expect(names("React")).toEqual(["Shop", "Chat"]);
+    expect(names("Angular")).toEqual(["Blog"]);
+  });
+
+  it("doesn't guess from similar names", () => {
+    expect(names("Reac")).toEqual([]);
+    expect(names("react")).toEqual([]);
+  });
+});
+
 describe("contactLinks", () => {
   const empty: Profile = { ...profile, email: "", linkedin: "", github: "", cv: "" };
 
@@ -111,9 +156,11 @@ describe("contactLinks", () => {
 
 describe("statusLabel", () => {
   it("uses the wording visitors see", () => {
-    expect((["live", "soon", "internal", "personal", "team"] as const).map(statusLabel)).toEqual([
+    expect((["live", "soon", "pending", "building", "internal", "personal", "team"] as const).map(statusLabel)).toEqual([
       "Live",
       "Launching soon",
+      "Link coming soon",
+      "In progress",
       "Internal",
       "Personal",
       "Team project",

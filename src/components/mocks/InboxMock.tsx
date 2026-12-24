@@ -12,7 +12,7 @@ const VIEWS: { id: View; label: string }[] = [
 
 const initials = (name: string) => name.split(" ").map((part) => part[0]).join("");
 
-export function InboxMock() {
+export function InboxMock({ bare }: { bare?: boolean }) {
   const [state, dispatch] = useReducer(inboxReducer, initialInbox);
   const [view, setView] = useState<View>("all");
   // Phones show the list or the chat, never both.
@@ -92,13 +92,14 @@ export function InboxMock() {
 
   return (
     <MockFrame
+      bare={bare}
       title="Shared WhatsApp inbox"
       hint="Try it: answer Lina, then try to answer Dario, who is already talking to Marco."
     >
-      <div ref={frame} className="h-[clamp(19rem,calc(100svh-2.5rem),33rem)] text-[#111827] md:grid md:grid-cols-[19rem_1fr]">
-        <div className={`h-full flex-col border-[#e5e7eb] md:flex md:border-r ${chatOnPhone ? "hidden" : "flex"}`}>
+      <div ref={frame} className="h-[clamp(19rem,calc(100svh-2.5rem),24rem)] text-[#111827] @min-[32rem]:h-[clamp(19rem,calc(100svh-2.5rem),33rem)] @min-[32rem]:grid @min-[32rem]:grid-cols-[clamp(15rem,40cqw,19rem)_1fr]">
+        <div className={`h-full flex-col border-[#e5e7eb] @min-[32rem]:flex @min-[32rem]:border-r ${chatOnPhone ? "hidden" : "flex"}`}>
           <p className="px-4 pt-4 text-base font-bold">Inbox</p>
-          <div className="flex flex-wrap gap-x-1 border-b border-[#e5e7eb] px-2 pt-1" role="group" aria-label="Show chats">
+          <div className="flex flex-wrap border-b border-[#e5e7eb] px-2 pt-1 @min-[42rem]:gap-x-1" role="group" aria-label="Show chats">
             {VIEWS.map((v) => {
               const count = state.chats.filter((c) => inView(c, v.id)).length;
               return (
@@ -107,7 +108,7 @@ export function InboxMock() {
                   type="button"
                   aria-pressed={view === v.id}
                   onClick={() => setView(v.id)}
-                  className="-mb-px cursor-pointer border-b-2 border-transparent px-2 py-2.5 text-[#4b5563] aria-pressed:border-[#0f5f66] aria-pressed:font-semibold aria-pressed:text-[#0b484e] forced-colors:border-[color:Canvas] forced-colors:aria-pressed:border-[color:Highlight]"
+                  className="-mb-px cursor-pointer border-b-2 border-transparent px-1.5 py-2.5 @min-[42rem]:px-2 text-[#4b5563] aria-pressed:border-[#0f5f66] aria-pressed:font-semibold aria-pressed:text-[#0b484e] forced-colors:border-[color:Canvas] forced-colors:aria-pressed:border-[color:Highlight]"
                 >
                   {v.label} {count}
                 </button>
@@ -124,9 +125,9 @@ export function InboxMock() {
           </ul>
         </div>
 
-        <div className={`h-full min-w-0 flex-col md:flex ${chatOnPhone ? "flex" : "hidden"}`}>
+        <div className={`h-full min-w-0 flex-col @min-[32rem]:flex ${chatOnPhone ? "flex" : "hidden"}`}>
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-[#e5e7eb] px-3 py-2.5 sm:px-4">
-            <button type="button" onClick={backToList} className="-ml-1 cursor-pointer p-2 font-semibold text-[#0b484e] md:hidden">
+            <button type="button" onClick={backToList} className="-ml-1 cursor-pointer p-2 font-semibold text-[#0b484e] @min-[32rem]:hidden">
               Back
             </button>
             <div className="min-w-0 grow basis-28">

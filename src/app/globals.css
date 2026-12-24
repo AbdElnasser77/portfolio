@@ -1,17 +1,18 @@
 @import "tailwindcss";
 
 /*
-  One rule holds the design together: blue is only used for things you can open.
-  Everything else is ink on white, and the projects bring the rest of the colour.
+  Three rules hold the design together:
+  1. The page is white, and the words and the smoke are black. Every colour is a solid block that belongs to a project.
+  2. Links are underlined, since no colour marks them.
+  3. Black smoke must never hide black words. Words stand on a veil, or on something solid such as a card.
+  tests/theme.test.ts checks the colours and the veils.
 */
 @theme {
   --color-paper: #ffffff;
-  --color-panel: #eef1f6;
-  --color-line: #d5dbe5;
-  --color-ink: #0e1420;
-  --color-soft: #4c5668;
-  --color-link: #1b36e8;
-  --color-link-deep: #12239c;
+  --color-panel: #f1f1f1;
+  --color-line: #d4d4d4;
+  --color-ink: #0b0b0b;
+  --color-soft: #454545;
 
   --font-sans: var(--font-mona), ui-sans-serif, system-ui, sans-serif;
 }
@@ -19,13 +20,14 @@
 @layer base {
   html {
     color-scheme: light;
+    /* Never on body: it would cover the smoke, which sits behind everything. */
+    background: var(--color-paper);
     scroll-behavior: smooth;
     scroll-padding-top: 1.5rem;
     -webkit-text-size-adjust: 100%;
   }
 
   body {
-    background: var(--color-paper);
     color: var(--color-ink);
     font-family: var(--font-sans);
     font-size: 1.0625rem;
@@ -46,14 +48,16 @@
   }
 
   :focus-visible {
-    outline: 3px solid var(--color-link);
+    outline: 3px solid var(--color-ink);
     outline-offset: 3px;
     border-radius: 3px;
+    /* A white ring inside the black one, for when there is black smoke behind it. */
+    box-shadow: 0 0 0 3px var(--color-paper);
   }
 
   ::selection {
-    background: var(--color-link);
-    color: #fff;
+    background: var(--color-ink);
+    color: var(--color-paper);
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -71,8 +75,163 @@
   }
 }
 
-/* Windows high contrast themes can be dark, so the diagram's lines follow the theme. */
+/* What a recreated screen stands on: a solid block of the project's colour, unless its server is down. */
+.tray {
+  background: var(--tray, var(--color-panel));
+  transition: background-color 200ms;
+
+  &[data-down="true"] {
+    background: var(--color-ink);
+  }
+}
+
+/*
+  A sheet of white between words and the smoke, seen only where there is smoke. Its edges fade out. --veil is how
+  much of the smoke it hides.
+*/
+.veil {
+  --veil: 0.72;
+  position: relative;
+
+  &::before {
+    content: "";
+    position: absolute;
+    /* The blur eats into the edge, so the sheet is larger than the words by more than twice the blur. */
+    inset: -2.25rem;
+    z-index: -1;
+    background: rgb(255 255 255 / var(--veil));
+    filter: blur(0.9rem);
+    pointer-events: none;
+  }
+}
+
+/*
+  The headline's own veil. It hides less, since those words are large and in the darkest ink. Each line has a sheet as
+  long as the line, so the smoke in the empty space beside a short one stays black. The span repeats the words, unseen,
+  to give the sheets their shape.
+*/
+.veil-ink {
+  --veil: 0.5;
+  position: relative;
+
+  > span {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    opacity: var(--veil);
+    filter: blur(0.9rem);
+    pointer-events: none;
+  }
+
+  > span::before {
+    content: attr(data-words);
+    color: transparent;
+    background: var(--color-paper);
+    box-shadow: 0 0 0 2.25rem var(--color-paper);
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+}
+
+.smoke {
+  position: fixed;
+  inset: 0;
+  /* The largest the window gets on a phone, so the smoke doesn't jump when the address bar hides. */
+  height: 100lvh;
+  /* Behind the veils. */
+  z-index: -2;
+  pointer-events: none;
+  contain: strict;
+}
+
+.smoke canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* The smoke never starts in these cases, so its switch goes too. */
+@media (prefers-reduced-motion: reduce), (prefers-contrast: more), (forced-colors: active), print {
+  .smoke,
+  .smoke-switch {
+    display: none;
+  }
+}
+
+/*
+  The carousel: cards held like a hand of cards. Carousel.tsx turns them. On paper and without JavaScript nobody could
+  turn them, so there they lie side by side.
+*/
+.fan {
+  display: grid;
+  flex-basis: 100%;
+  min-width: 0;
+  justify-content: center;
+  margin-top: 2.5rem;
+  /* Swiping sideways turns the cards, and up or down still scrolls the page. */
+  touch-action: pan-y;
+  cursor: grab;
+
+  > li {
+    grid-area: 1 / 1;
+    width: min(27rem, 78vw);
+    transition: transform 520ms cubic-bezier(0.3, 0, 0.1, 1), opacity 200ms;
+  }
+
+  > [data-front="false"] {
+    cursor: pointer;
+  }
+
+  &[data-swiping="true"] {
+    cursor: grabbing;
+    user-select: none;
+
+    > li {
+      transition: none;
+    }
+  }
+}
+
+@media print, (scripting: none) {
+  .fan {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+    gap: 1.25rem;
+
+    > li {
+      grid-area: auto;
+      width: auto;
+      transform: none !important;
+      opacity: 1 !important;
+      break-inside: avoid;
+    }
+  }
+
+  .fan-controls {
+    display: none;
+  }
+}
+
+/* Windows high contrast themes can be light or dark, so the diagram follows the theme. */
 @media (forced-colors: active) {
+  /* Every card gets the same colour here, so they need an edge. */
+  .fan article {
+    border: 1px solid;
+  }
+
+  /* These themes would give its words a colour. */
+  .veil-ink > span {
+    display: none;
+  }
+
+  .node > rect {
+    fill: Canvas;
+    stroke: CanvasText;
+  }
+
+  .node > text {
+    fill: CanvasText;
+  }
+
   .edge > path,
   #arrow path {
     stroke: CanvasText;
@@ -87,29 +246,27 @@
 /* Mona Sans has a width axis: wide for headings, normal for reading. */
 @utility display {
   font-stretch: 116%;
-  font-weight: 640;
+  font-weight: 600;
   letter-spacing: -0.028em;
   line-height: 1.06;
 }
 
 @utility heading {
   font-stretch: 110%;
-  font-weight: 640;
+  font-weight: 600;
   letter-spacing: -0.018em;
   line-height: 1.2;
 }
 
 /* The browser's own way of saying "you can open this". */
 @utility link {
-  color: var(--color-link);
   text-decoration-line: underline;
   text-decoration-thickness: 0.09em;
   text-underline-offset: 0.2em;
-  transition: color 120ms, text-decoration-thickness 120ms;
+  transition: text-decoration-thickness 120ms;
 
   &:hover {
-    color: var(--color-link-deep);
-    text-decoration-thickness: 0.16em;
+    text-decoration-thickness: 0.2em;
   }
 }
 
@@ -118,4 +275,130 @@
   max-width: 76rem;
   margin-inline: auto;
   padding-inline: clamp(1.25rem, 5vw, 3rem);
+}
+
+/*
+  The opening: "Hello, I am …" in large letters. Then the name moves up into the header, and the headline grows out of
+  the place it leaves. Opening.tsx decides when it plays. The name is the header's own, so it lands exactly.
+*/
+.opening-only {
+  display: none;
+}
+
+.opening {
+  --grow: cubic-bezier(0.65, 0, 0.15, 1);
+
+  .opening-only {
+    display: inline;
+  }
+
+  .opening-name {
+    /* How much larger the name is at first, and how far down. */
+    --size: 1.55;
+    /* In a very low window, still far enough for "Hello," to fit above it. */
+    --down: max(42svh, calc(var(--size) * 2.5rem));
+    --across: 0em;
+    transform-origin: 0 100%;
+    white-space: nowrap;
+    animation: opening-move 800ms var(--grow) 1650ms both;
+  }
+
+  .opening-hello,
+  .opening-i-am {
+    position: absolute;
+    left: 0;
+    bottom: calc(100% - 0.55rem);
+    animation: opening-in 450ms ease-out both, opening-out 250ms ease-in 1600ms forwards;
+  }
+
+  .opening-hello {
+    bottom: calc(100% + 0.675rem);
+  }
+
+  .opening-i-am {
+    animation-delay: 450ms, 1600ms;
+  }
+
+  .opening-me {
+    animation: opening-in 450ms ease-out 550ms both;
+  }
+
+  .opening-headline {
+    transform-origin: 0 0;
+    animation: opening-unfold 900ms var(--grow) 1750ms both;
+  }
+
+  .opening-late {
+    animation: opening-in 500ms ease-out 2350ms both;
+  }
+
+  /* While something fades in, its veil lies over the words next to it. So here only what's inside fades. */
+  .opening-late.veil {
+    animation: none;
+
+    > * {
+      animation: opening-in 500ms ease-out 2350ms both;
+    }
+  }
+
+  @media (min-width: 23rem) {
+    .opening-name {
+      --size: 1.85;
+    }
+  }
+
+  /* Wide enough for "I am" and the name on one line. */
+  @media (min-width: 40rem) {
+    .opening-name {
+      --size: 2.6;
+      --across: 2.24em;
+    }
+
+    .opening-hello {
+      left: calc(-1 * var(--across));
+      bottom: calc(100% - 0.4rem);
+    }
+
+    .opening-i-am {
+      left: calc(-1 * var(--across));
+      bottom: auto;
+    }
+  }
+
+  @media (min-width: 60rem) {
+    .opening-name {
+      --size: 3.9;
+    }
+  }
+
+  @media (min-width: 80rem) {
+    .opening-name {
+      --size: 5;
+    }
+  }
+}
+
+@keyframes opening-move {
+  from {
+    transform: translate(calc(var(--across) * var(--size)), var(--down)) scale(var(--size));
+  }
+}
+
+@keyframes opening-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes opening-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes opening-unfold {
+  from {
+    opacity: 0;
+    transform: scale(0.35);
+  }
 }

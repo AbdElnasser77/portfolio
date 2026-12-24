@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useReducer } from "react";
+import { useEffect, useReducer, useRef } from "react";
+import { emit, gust } from "@/lib/smoke/signals";
 import { MockFrame } from "./MockFrame";
 import { count, initialSender, messagedTwice, senderReducer, type SenderState, type Status } from "./sender-state";
 
@@ -15,8 +16,34 @@ export function SenderMock() {
     return () => clearInterval(timer);
   }, [state.phase]);
 
+  const tray = useRef<HTMLDivElement>(null);
+  const crashed = state.phase === "crashed";
+  useEffect(() => {
+    if (!crashed) return;
+    // Black smoke pours up from behind the screen for half a minute, or until the server is back. Then the wind takes it.
+    // It rises near the right end, where on wide screens there are no words above it.
+    const above = (across: number) => () => {
+      const box = tray.current?.getBoundingClientRect();
+      if (!box || box.top < 0 || box.top > window.innerHeight) return null;
+      return { x: box.left + box.width * across, y: box.top + 8 };
+    };
+    const stops = [
+      emit({ place: above(0.92), seconds: 0.5, density: 16, rise: 0.7, radius: 0.09 }),
+      // Uneven on purpose, so the three sources grow into one plume.
+      ...[[0.84, 3, 0.36], [0.92, 4.2, 0.44], [0.99, 2.6, 0.4]].map(([across, density, rise]) =>
+        emit({ place: above(across), seconds: 30, density, rise, radius: 0.05 }),
+      ),
+    ];
+    return () => {
+      stops.forEach((stop) => stop());
+      gust();
+    };
+  }, [crashed]);
+
   return (
     <MockFrame
+      trayRef={tray}
+      down={crashed}
       title="Campaign sender"
       hint="A simplified model of the sender. Start it, then crash the server as often as you like."
     >

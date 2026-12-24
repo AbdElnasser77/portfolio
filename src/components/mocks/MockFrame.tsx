@@ -2,22 +2,37 @@
 export function MockFrame({
   title,
   hint,
+  down = false,
+  bare = false,
+  trayRef,
   children,
 }: {
   title: string;
   /** What the visitor can do with it. */
   hint: string;
+  /** Takes the colour out of the block behind the screen. */
+  down?: boolean;
+  /** The screen alone, for a place that already is a solid block. */
+  bare?: boolean;
+  trayRef?: React.Ref<HTMLDivElement>;
   children: React.ReactNode;
 }) {
   return (
     <figure>
-      <div role="group" aria-label={`${title}, recreated with made-up data`} className="rounded-2xl bg-panel p-2 sm:p-4 lg:p-6">
-        <div className="overflow-hidden rounded-xl bg-paper text-[0.9375rem] leading-normal shadow-[0_2px_24px_rgb(14_20_32/0.12)]">
+      <div
+        ref={trayRef}
+        role="group"
+        aria-label={`${title}, recreated with made-up data`}
+        data-tray={bare ? undefined : true}
+        data-down={down}
+        className={bare ? "" : "tray rounded-2xl p-2 sm:p-4 lg:p-6"}
+      >
+        <div data-calm className="@container overflow-hidden rounded-xl bg-paper text-[0.9375rem] leading-normal text-ink">
           {children}
         </div>
       </div>
-      <figcaption className="mt-4 max-w-[70ch] text-[0.9375rem] text-soft">
-        <strong className="font-semibold text-ink">Recreated with made-up data.</strong> {hint}
+      <figcaption className={`mt-4 w-fit max-w-[70ch] text-[0.9375rem] text-pretty ${bare ? "" : "veil text-soft"}`}>
+        <strong className={`font-semibold ${bare ? "" : "text-ink"}`}>Recreated with made-up data.</strong> {hint}
       </figcaption>
     </figure>
   );

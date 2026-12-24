@@ -43,13 +43,13 @@ export function Diagram({ diagram }: { diagram: DiagramData }) {
     <figure>
       <svg
         viewBox={`-2 -2 ${width + 4} ${height + 4}`}
-        className="hidden w-full xl:block"
+        className="hidden w-full rounded-xl bg-panel p-8 xl:block forced-colors:bg-[color:Canvas]"
         aria-hidden="true"
         fontFamily="inherit"
       >
         <defs>
           <marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
-            <path d="M1 1l6 3-6 3" fill="none" stroke="var(--color-ink)" strokeWidth="1.4" />
+            <path d="M1 1l6 3-6 3" fill="none" stroke="var(--color-soft)" strokeWidth="1.4" />
           </marker>
         </defs>
         {edges.map(({ a, b, label, both }) => {
@@ -59,7 +59,7 @@ export function Diagram({ diagram }: { diagram: DiagramData }) {
               <path
                 d={path}
                 fill="none"
-                stroke="var(--color-ink)"
+                stroke="var(--color-soft)"
                 strokeWidth="1.5"
                 markerEnd="url(#arrow)"
                 markerStart={both ? "url(#arrow)" : undefined}
@@ -70,7 +70,7 @@ export function Diagram({ diagram }: { diagram: DiagramData }) {
                 textAnchor="middle"
                 fontSize="13"
                 fill="var(--color-soft)"
-                stroke="var(--color-paper)"
+                stroke="var(--color-panel)"
                 strokeWidth="6"
                 paintOrder="stroke"
               >
@@ -80,8 +80,8 @@ export function Diagram({ diagram }: { diagram: DiagramData }) {
           );
         })}
         {diagram.nodes.map((n) => (
-          <g key={n.id} transform={`translate(${left(n)} ${top(n)})`}>
-            <rect width={W} height={H} rx="10" fill="var(--color-panel)" />
+          <g key={n.id} className="node" transform={`translate(${left(n)} ${top(n)})`}>
+            <rect width={W} height={H} rx="10" fill="var(--color-paper)" stroke="var(--color-line)" />
             <text x={W / 2} y={n.note ? 30 : 39} textAnchor="middle" fontSize="16" fontWeight="600" fill="var(--color-ink)">
               {n.label}
             </text>
@@ -105,7 +105,7 @@ export function Diagram({ diagram }: { diagram: DiagramData }) {
           </li>
         ))}
       </ol>
-      <figcaption className="mt-5 max-w-[62ch] text-[0.9375rem] text-soft">{diagram.caption}</figcaption>
+      <figcaption className="veil mt-5 w-fit max-w-[62ch] text-[0.9375rem] text-soft">{diagram.caption}</figcaption>
     </figure>
   );
 }

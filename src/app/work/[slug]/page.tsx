@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Diagram } from "@/components/Diagram";
-import { ProjectLinks, workPath } from "@/components/ProjectEntry";
+import { ProjectLinks, workPath } from "@/components/ProjectCard";
 import { StatusTag } from "@/components/StatusTag";
 import { Mock } from "@/components/mocks";
 import { projects } from "@/content/projects";
@@ -30,8 +30,8 @@ export default async function WorkPage({ params }: Props) {
   const [firstMock, ...moreMocks] = study.mocks ?? [];
 
   return (
-    <article className="shell">
-      <header className="pt-10 md:pt-20">
+    <article className="shell" style={{ "--tray": project.color } as React.CSSProperties}>
+      <header className="veil mt-10 w-fit md:mt-20">
         <StatusTag status={project.status} />
         <h1 className="display mt-3 max-w-[18ch] wrap-anywhere text-[clamp(2.35rem,6vw,4.5rem)]">{project.name}</h1>
         <p className="mt-6 max-w-[56ch] text-lg text-soft md:text-xl md:leading-relaxed">{project.summary}</p>
@@ -69,7 +69,7 @@ export default async function WorkPage({ params }: Props) {
       )}
 
       <Part title="The problem">
-        <div className="max-w-[64ch] space-y-4 text-lg">
+        <div className="veil max-w-[64ch] space-y-4 text-lg">
           {study.problem.map((text) => (
             <p key={text}>{text}</p>
           ))}
@@ -77,7 +77,7 @@ export default async function WorkPage({ params }: Props) {
       </Part>
 
       <Part title="What I built">
-        <dl className="grid gap-x-12 gap-y-8 sm:grid-cols-2">
+        <dl className="veil grid gap-x-12 gap-y-8 sm:grid-cols-2">
           {study.built.map((b) => (
             <div key={b.title}>
               <dt className="heading text-xl">{b.title}</dt>
@@ -103,7 +103,7 @@ export default async function WorkPage({ params }: Props) {
         <div className="space-y-12">
           {study.hard.map((h) => (
             <div key={h.title}>
-              <div className="max-w-[64ch]">
+              <div className="veil max-w-[64ch]">
                 <h3 className="heading text-2xl">{h.title}</h3>
                 <p className="mt-3 text-soft">{h.problem}</p>
                 <p className="mt-3">{h.solution}</p>
@@ -119,7 +119,7 @@ export default async function WorkPage({ params }: Props) {
       </Part>
 
       {next.slug !== project.slug && (
-        <p className="heading mt-24 text-2xl md:mt-32 md:text-3xl">
+        <p className="veil heading mt-24 w-fit text-2xl md:mt-32 md:text-3xl">
           Next:{" "}
           <a href={workPath(next)} className="link">
             {next.name}
@@ -142,7 +142,7 @@ function Fact({ term, children }: { term: string; children: React.ReactNode }) {
 function Part({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section className="mt-16 grid gap-x-12 gap-y-6 md:mt-24 lg:grid-cols-[1fr_3fr]">
-      <h2 className="heading text-2xl md:text-3xl">{title}</h2>
+      <h2 className="veil heading h-fit w-fit text-2xl md:text-3xl">{title}</h2>
       <div className="min-w-0">{children}</div>
     </section>
   );

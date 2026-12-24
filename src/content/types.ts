@@ -1,7 +1,11 @@
-export type ProjectStatus = "live" | "soon" | "internal" | "personal" | "team";
+/** "pending" means its link is still to come, "building" that it isn't finished. */
+export type ProjectStatus = "live" | "soon" | "pending" | "building" | "internal" | "personal" | "team";
+
+/** The home page shows one group after another. */
+export type ProjectGroup = "websites" | "apps" | "bootcamp" | "personal";
 
 /** Recreated screens, drawn as components in src/components/mocks. */
-export type MockId = "inbox" | "flow" | "sender";
+export type MockId = "inbox" | "flow" | "sender" | "day";
 
 export interface ProjectImage {
   /** Path under public/, starting with a slash. */
@@ -54,6 +58,7 @@ export interface CaseStudy {
 export interface Project {
   slug: string;
   name: string;
+  group: ProjectGroup;
   status: ProjectStatus;
   /** What sort of thing it is, in a few words. */
   kind: string;
@@ -66,14 +71,25 @@ export interface Project {
   url?: string;
   /** Source code. Only when the repository is public. */
   repo?: string;
+  /** Without one, the card shows the project's name in large letters. */
   image?: ProjectImage;
-  /** Shown instead of an image on the home page. */
+  /** Web apps only: a recreated screen to try on the home page. */
   mock?: MockId;
-  /** Background behind the image, taken from the project's own colours. */
-  tint?: string;
+  /** The solid colour of its card, as #rrggbb. */
+  color: string;
   /** Anything a visitor should know, such as why there is no demo. */
   note?: string;
   caseStudy?: CaseStudy;
+}
+
+export interface Experience {
+  role: string;
+  place: string;
+  /** A month like 2025-08, or just a year. Leave `to` out while it's still going on. */
+  from: string;
+  to?: string;
+  /** What you did, one line each. */
+  text: string[];
 }
 
 export interface Profile {
@@ -82,6 +98,10 @@ export interface Profile {
   headline: string;
   intro: string;
   about: string[];
+  /** Jobs and studies, newest first. */
+  experience: Experience[];
+  /** One line above the skills: what you work with most. */
+  mainly: string;
   skills: { group: string; items: string[] }[];
   /** Leave any of these empty and the site hides it. */
   email: string;

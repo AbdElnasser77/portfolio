@@ -1,11 +1,13 @@
 import type { MockId } from "@/content/types";
+import { DayMock } from "./DayMock";
 import { FlowMock } from "./FlowMock";
 import { InboxMock } from "./InboxMock";
 import { SenderMock } from "./SenderMock";
 
-const MOCKS = { inbox: InboxMock, flow: FlowMock, sender: SenderMock };
+const MOCKS: Record<MockId, React.ComponentType<{ bare?: boolean }>> = { inbox: InboxMock, flow: FlowMock, sender: SenderMock, day: DayMock };
 
-export function Mock({ id }: { id: MockId }) {
+/** `bare` leaves out the coloured block around the screen, for places that are one already. */
+export function Mock({ id, bare }: { id: MockId; bare?: boolean }) {
   const Screen = MOCKS[id];
-  return <Screen />;
+  return <Screen bare={bare} />;
 }

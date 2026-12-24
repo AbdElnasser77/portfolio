@@ -1,16 +1,101 @@
 import type { Project } from "./types";
 
 /**
- * The projects. The home page groups them: first the ones with a recreated screen, then live, then
- * launching soon, then the rest. Inside a group they keep the order of this file.
+ * The projects, in groups: web apps, websites, bootcamp and personal. Inside a group they keep the order of this
+ * file. The websites are a carousel that starts with the middle one, and visitors can shuffle it.
  *
  * To add one, copy an entry and change it, then run `npm test`: it explains anything that's missing.
- * When a "soon" project goes online, change its status to "live" and add its url.
+ * When a "soon" or "pending" project goes online, change its status to "live" and add its url.
  */
 export const projects: Project[] = [
   {
+    // Listed under a general name until the real one may be used.
+    slug: "franchise-website",
+    name: "Franchise Website",
+    group: "websites",
+    status: "pending",
+    kind: "Consulting company website",
+    year: "2026",
+    summary:
+      "The website of a healthcare consulting firm in the Gulf, with a page for each of its six services and a contact form that runs on its own Express server.",
+    role: "Sole developer: the website and the server",
+    stack: ["React", "TypeScript", "Vite", "Node.js", "Express", "Docker"],
+    color: "#21a354",
+  },
+  {
+    slug: "dr-christeen-youssef",
+    name: "Dr. Christeen Youssef",
+    group: "websites",
+    status: "soon",
+    kind: "Doctor’s website",
+    year: "2026",
+    summary:
+      "A dermatologist’s website with a blog and a before-and-after slider that works with a keyboard as well as a finger.",
+    role: "Sole developer",
+    stack: ["Next.js", "TypeScript", "Tailwind CSS", "GSAP", "Zod"],
+    color: "#e3ac23",
+    image: {
+      src: "/work/dr-christeen-youssef.webp",
+      alt: "Blog page of Dr. Christeen Youssef’s website, titled Insight, research and results",
+      width: 1120,
+      height: 630,
+    },
+  },
+  {
+    slug: "vitality-elite-club",
+    name: "Vitality Elite Club",
+    group: "websites",
+    status: "soon",
+    kind: "Wellness club website",
+    year: "2026",
+    summary:
+      "A catalogue of 19 treatments, with live prices from a separate online store.",
+    role: "Sole developer",
+    stack: ["Next.js", "TypeScript", "Tailwind CSS", "GSAP", "WooCommerce API"],
+    color: "#c4683a",
+    image: {
+      src: "/work/vitality-elite-club.webp",
+      alt: "Home page of Vitality Elite Club: the word Vitality over a woman resting in a sunlit room",
+      width: 1120,
+      height: 630,
+    },
+  },
+  {
+    slug: "ultra-skin-revive",
+    name: "Ultra Skin Revive",
+    group: "websites",
+    status: "soon",
+    kind: "Product catalogue",
+    year: "2026",
+    summary:
+      "32 beauty products in four lines: skin care, makeup, injectables and devices. On phones, the lines are an endless deck of cards to swipe through.",
+    role: "Sole developer",
+    stack: ["Next.js", "TypeScript", "Tailwind CSS", "GSAP"],
+    color: "#7f8c42",
+    image: {
+      src: "/work/ultra-skin-revive.webp",
+      alt: "Home page of Ultra Skin Revive: Natural confidence, science-driven beauty care, over folds of green cream",
+      width: 1120,
+      height: 630,
+    },
+  },
+  {
+    slug: "white-mark-trading",
+    name: "White Mark Trading",
+    group: "websites",
+    status: "pending",
+    kind: "Company website",
+    year: "2026",
+    summary:
+      "The website of an Abu Dhabi group that works in business consultancy, healthcare management and general trading, with a page for each service and a news section.",
+    role: "Sole developer",
+    stack: ["Next.js", "TypeScript", "Tailwind CSS", "GSAP"],
+    color: "#00a19c",
+  },
+  {
     slug: "whatsapp-crm",
     name: "WhatsApp CRM",
+    group: "apps",
     status: "internal",
     kind: "Full stack web app",
     year: "2026",
@@ -18,6 +103,7 @@ export const projects: Project[] = [
       "A shared WhatsApp inbox for a healthcare company’s team. Staff answer customers together, send campaigns, build automated chats and see who has waited longest.",
     role: "Sole developer: the database, the server, the real-time updates and every screen",
     stack: ["Next.js", "React", "TypeScript", "JavaScript", "Node.js", "Express", "PostgreSQL", "Prisma", "Socket.IO", "WhatsApp Cloud API"],
+    color: "#0f5f66",
     mock: "inbox",
     note: "It runs inside the company and holds real customers’ conversations, so I can’t share access or screenshots. The screens on this page are small working copies with made-up people.",
     caseStudy: {
@@ -104,205 +190,77 @@ export const projects: Project[] = [
     },
   },
   {
-    slug: "my-wellness-my-future",
-    name: "My Wellness My Future",
+    slug: "hr-system",
+    name: "HR System",
+    group: "apps",
+    status: "building",
+    kind: "Full stack web app",
+    year: "2026",
+    summary:
+      "Attendance, leave, approvals, a shared calendar and reports for a company’s staff, their managers and HR. The screens are ready and run on sample data. The server behind them comes next.",
+    role: "Sole developer: the screens, the server and the database",
+    mock: "day",
+    stack: ["Node.js", "Express", "PostgreSQL", "Prisma", "React", "Vite"],
+    color: "#1f4fbf",
+  },
+  {
+    slug: "exam-system",
+    name: "Exam System",
+    group: "bootcamp",
     status: "live",
-    url: "https://mywellnessmyfuture.com",
-    kind: "Bilingual website",
+    url: "https://exam-app-nu-five.vercel.app/",
+    kind: "Online exams",
     year: "2026",
     summary:
-      "A workplace wellness programme’s website in English and Arabic. It replaced an older WordPress site and kept its web addresses working.",
-    role: "Sole developer: the front end, the Arabic version, the form server and the hosting setup",
-    stack: ["Next.js", "React", "JavaScript", "GSAP", "Node.js", "Docker"],
-    tint: "#cfd8cf",
+      "The front end of a platform for taking exams online. You pick a diploma, choose an exam, answer it question by question and review your answers.",
+    role: "Sole developer of the front end",
+    stack: ["Angular", "TypeScript", "Tailwind CSS", "PrimeNG"],
+    color: "#2563eb",
     image: {
-      src: "/work/my-wellness-my-future.webp",
-      alt: "Home page of My Wellness My Future: a glowing tree over a lake beside the site’s name",
-      width: 1440,
-      height: 810,
-    },
-    caseStudy: {
-      problem: [
-        "The programme already had a WordPress site. The new one had to keep every old address working, add a full Arabic version, and stay light on phones even though the design relies on large pictures and motion.",
-      ],
-      built: [
-        {
-          title: "Two languages",
-          text: "68 pages, half of them in Arabic with a right-to-left layout. The language link opens the same page in the other language.",
-        },
-        {
-          title: "Forms",
-          text: "The contact form moves to the first mistake and explains it. A small server checks every message again, filters spam and emails the team.",
-        },
-        {
-          title: "Blog",
-          text: "17 articles in each language, with a category filter and related posts.",
-        },
-        {
-          title: "Motion",
-          text: "Scroll-driven scenes that load separately from the page and respect a visitor’s reduced-motion setting.",
-        },
-      ],
-      hard: [
-        {
-          title: "Arabic that works, not just translated text",
-          problem:
-            "Reading from right to left changes the layout, the links and the type. It also caused a quiet bug: the Arabic fonts shared their names with the English ones, so English pages fell back to the computer’s own fonts.",
-          solution:
-            "Both languages share one set of components, and spacing follows the reading direction. The Arabic font now has its own name and only covers Arabic letters, so English text never uses it.",
-        },
-        {
-          title: "From 8.8 MB to 1.9 MB on phones",
-          problem: "The home page opened with a 6.7 MB background video, far too heavy for a phone.",
-          solution:
-            "Only desktop screens are offered the video. Phones get a 71 KB picture and their own layout. Before that, converting the images had already cut them from 7.7 MB to 0.5 MB.",
-        },
-        {
-          title: "A growing vine that made scrolling stutter",
-          problem:
-            "A drawn ivy vine used to grow as the visitor scrolled. Redrawing it on every step made the page lag, and setting it up took 0.84 seconds.",
-          solution:
-            "The vine is now drawn once, fully grown, and only fades in while scrolling. Setup dropped to 0.09 seconds because the stem is measured in short pieces instead of as one page-long line.",
-        },
-      ],
-    },
-  },
-  {
-    slug: "dr-christeen-youssef",
-    name: "Dr. Christeen Youssef",
-    status: "soon",
-    kind: "Doctor’s website",
-    year: "2026",
-    summary:
-      "A dermatologist’s website with a blog and a before-and-after slider that works with a keyboard as well as a finger.",
-    role: "Sole developer",
-    stack: ["Next.js", "TypeScript", "Tailwind CSS", "GSAP", "Zod"],
-    tint: "#e6d9b8",
-    image: {
-      src: "/work/dr-christeen-youssef.webp",
-      alt: "Blog page of Dr. Christeen Youssef’s website, titled Insight, research and results",
-      width: 1120,
-      height: 630,
-    },
-  },
-  {
-    slug: "vitality-elite-club",
-    name: "Vitality Elite Club",
-    status: "soon",
-    kind: "Wellness club website",
-    year: "2026",
-    summary:
-      "A catalogue of 19 treatments with live prices from a separate online store. If the store doesn’t answer, saved prices appear instead.",
-    role: "Sole developer",
-    stack: ["Next.js", "TypeScript", "Tailwind CSS", "GSAP", "WooCommerce API"],
-    tint: "#cbbfb0",
-    image: {
-      src: "/work/vitality-elite-club.webp",
-      alt: "Home page of Vitality Elite Club: the word Vitality over a woman resting in a sunlit room",
-      width: 1120,
-      height: 630,
-    },
-  },
-  {
-    slug: "ultra-skin-revive",
-    name: "Ultra Skin Revive",
-    status: "soon",
-    kind: "Product catalogue",
-    year: "2026",
-    summary:
-      "32 beauty products in four lines: skin care, makeup, injectables and devices. On phones, the lines are an endless deck of cards to swipe through.",
-    role: "Sole developer",
-    stack: ["Next.js", "TypeScript", "Tailwind CSS", "GSAP"],
-    tint: "#c3ccb6",
-    image: {
-      src: "/work/ultra-skin-revive.webp",
-      alt: "Home page of Ultra Skin Revive: Natural confidence, science-driven beauty care, over folds of green cream",
-      width: 1120,
-      height: 630,
-    },
-  },
-  {
-    slug: "ascend",
-    name: "Ascend",
-    status: "personal",
-    kind: "Habit and goal tracker",
-    year: "2026",
-    summary:
-      "A habit tracker where keeping your habits moves you through levels. The same rules run in the browser and on the server, so the server never has to trust the browser’s numbers.",
-    role: "Sole developer: the rules, the API, the database and the web app",
-    stack: ["TypeScript", "React", "Vite", "Express", "PostgreSQL"],
-    note: "It works from sign-up to password reset, but it isn’t online yet.",
-    tint: "#cdbfe6",
-    image: {
-      src: "/work/ascend.webp",
-      alt: "Ascend’s home screen with made-up data: a greeting, a week of checked-off habits and a level 10 caterpillar",
+      src: "/work/exam-system.webp",
+      alt: "Exam App’s sign-up page: what the platform offers on the left, and a form to create an account on the right",
       width: 1280,
       height: 720,
-    },
-    caseStudy: {
-      problem: [
-        "Most of what a habit tracker counts can be gamed. I wanted levels that need proof of a kept habit, forgive one missed day, and only fall when two are missed in a row.",
-      ],
-      built: [
-        { title: "Levels and stages", text: "100 levels in ten stages. Moving to the next stage needs proof, such as a habit kept seven days in a row." },
-        { title: "Second Chance", text: "A missed day can be repaired within two days, a limited number of times a month." },
-        { title: "Planner", text: "A month calendar, notes that turn pasted lists into checklists, and a daily log." },
-        { title: "Accounts", text: "Sign-up, password reset, starting over, and deleting the account for good." },
-      ],
-      diagram: {
-        caption: "The browser and the server run the same rules on the same history, so they always agree on the result.",
-        nodes: [
-          { id: "browser", label: "Web app", note: "React, Vite", col: 0, row: 0 },
-          { id: "server", label: "Server", note: "Express", col: 1, row: 0 },
-          { id: "database", label: "Database", note: "PostgreSQL", col: 2, row: 0 },
-          { id: "rules", label: "Shared rules", note: "TypeScript package", col: 0, row: 1 },
-        ],
-        edges: [
-          { from: "browser", to: "server", label: "Check-ins, goals", both: true },
-          { from: "server", to: "database", label: "The full history", both: true },
-          { from: "rules", to: "browser", label: "Instant results" },
-          { from: "rules", to: "server", label: "The final say" },
-        ],
-      },
-      hard: [
-        {
-          title: "Points that are never stored",
-          problem:
-            "Levels should update instantly in the browser, but the server can’t trust numbers a browser sends. Saved totals would also be wrong every time the rules change.",
-          solution:
-            "Only what the person did is saved. One function replays that history day by day and works out the level, streaks and unlocks. The browser runs it for speed, and the server runs it again before allowing anything that has to be earned.",
-        },
-        {
-          title: "Staying signed in safely",
-          problem:
-            "A stolen sign-in token could keep working for weeks, but being too strict would sign people out for having two tabs open.",
-          solution:
-            "Each long-lived token works once and is then replaced. Using an old one again ends every session that person has. Within the first 30 seconds it is only refused, so two open tabs are less likely to sign someone out.",
-        },
-        {
-          title: "Whose day is it?",
-          problem: "A habit belongs to the user’s day, not the server’s, and time zones can move a date by one.",
-          solution:
-            "Dates stay plain dates all the way through. The server accepts the browser’s “today” only if it really is today somewhere on Earth.",
-        },
-      ],
     },
   },
   {
     slug: "rose-app",
     name: "Rose App",
+    group: "bootcamp",
     status: "team",
     kind: "Online gift shop",
     year: "2026",
     summary:
       "The front end of a flower and gift shop: a customer storefront and an admin dashboard, in English and Arabic.",
-    role: "One of a team of four. I set up the project structure and built the dashboard’s overview and category pages, checkout addresses, account settings and sign-in.",
+    url: "https://rose-app-mu.vercel.app/",
+    repo: "https://github.com/AbdElnasser77/Rose-App",
+    role: "Team lead, in a team of four. I set up the project structure and built the dashboard’s overview and category pages, checkout addresses, account settings and sign-in.",
     stack: ["Angular", "TypeScript", "Nx", "Module Federation", "Tailwind CSS", "RxJS"],
     note: "Shown with made-up sales figures.",
-    tint: "#efd3d5",
+    color: "#c5344f",
     image: {
       src: "/work/rose-app.webp",
       alt: "Rose App’s admin overview with made-up figures: totals, categories, order status and a revenue chart",
+      width: 1280,
+      height: 720,
+    },
+  },
+  {
+    slug: "ascend",
+    name: "Ascend",
+    group: "personal",
+    status: "personal",
+    kind: "Habit and goal tracker",
+    year: "2026",
+    summary:
+      "A habit tracker where keeping your habits moves you through 100 levels. A missed day can be repaired, and a planner holds your calendar, notes and daily log.",
+    role: "Sole developer: the rules, the API, the database and the web app",
+    stack: ["TypeScript", "React", "Vite", "Node.js", "Express", "PostgreSQL"],
+    note: "It works from sign-up to password reset, but it isn’t online yet.",
+    color: "#6a43c4",
+    image: {
+      src: "/work/ascend.webp",
+      alt: "Ascend’s home screen with made-up data: a greeting, a week of checked-off habits and a level 10 caterpillar",
       width: 1280,
       height: 720,
     },

@@ -1,8 +1,11 @@
-import type { Profile, Project, ProjectStatus } from "@/content/types";
+import type { Profile, Project, ProjectGroup, ProjectStatus } from "@/content/types";
+import { isHex } from "@/lib/contrast";
 
 const LABELS: Record<ProjectStatus, string> = {
   live: "Live",
   soon: "Launching soon",
+  pending: "Link coming soon",
+  building: "In progress",
   internal: "Internal",
   personal: "Personal",
   team: "Team project",
@@ -11,6 +14,14 @@ const LABELS: Record<ProjectStatus, string> = {
 export function statusLabel(status: ProjectStatus): string {
   return LABELS[status];
 }
+
+/** The groups on the home page, in order. */
+export const GROUPS: { id: ProjectGroup; title: string; text: string }[] = [
+  { id: "apps", title: "Web apps", text: "Tools for people at work. Try them here." },
+  { id: "websites", title: "Websites", text: "Sites for companies, clinics and clubs." },
+  { id: "bootcamp", title: "Elevate bootcamp", text: "Front ends built with Angular." },
+  { id: "personal", title: "Personal", text: "My own ideas. More to come." },
+];
 
 export interface ContactLink {
   label: string;
@@ -26,6 +37,26 @@ export function contactLinks(profile: Profile): ContactLink[] {
     { label: "GitHub", href: profile.github.trim() },
     { label: "CV", href: profile.cv.trim() },
   ].filter((link) => link.href);
+}
+
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+/** Months since year 0, from a month like 2025-08, or from a year, which counts from its January. */
+export function months(date: string): number {
+  const [, year, month = "01"] = /^(\d{4})(?:-(0[1-9]|1[0-2]))?$/.exec(date) ?? [];
+  if (!year) throw new Error(`"${date}" isn't a month like 2025-08 or a year like 2025`);
+  return Number(year) * 12 + Number(month) - 1;
+}
+
+/** "Aug 2025 – now" */
+export function period(from: string, to?: string): string {
+  const name = (date: string) => (date.includes("-") ? `${MONTHS[months(date) % 12]} ${date.slice(0, 4)}` : date);
+  return `${name(from)} – ${to ? name(to) : "now"}`;
+}
+
+/** The projects whose stack names this skill, letter for letter. */
+export function projectsUsing(skill: string, projects: Project[]): Project[] {
+  return projects.filter((p) => p.stack.includes(skill));
 }
 
 /** Every rule the projects break, in plain words. Empty when all is well. */
@@ -46,8 +77,8 @@ export function problemsWith(projects: Project[]): string[] {
     if (p.status === "live" && !p.url?.startsWith("https://")) {
       report("a live project needs an https:// link");
     }
-    if (p.status === "soon" && p.url) {
-      report("a launching soon project can't have a link yet; change its status to live first");
+    if ((p.status === "soon" || p.status === "pending") && p.url) {
+      report(`a "${LABELS[p.status]}" project can't have a link yet; change its status to live first`);
     }
     if (p.status === "internal") {
       if (p.url) report("an internal project can't have a link");
@@ -58,7 +89,9 @@ export function problemsWith(projects: Project[]): string[] {
     if (p.status === "team" && !/team/i.test(p.role)) {
       report("the role must say this was a team project");
     }
+    if (p.mock && p.group !== "apps") report("only a web app has room for a recreated screen on the home page");
     if (p.image && !p.image.alt.trim()) report("the image needs alt text");
+    if (!isHex(p.color ?? "")) report("needs a color for its card, written like #0f5f66");
 
     const diagram = p.caseStudy?.diagram;
     if (diagram) {

@@ -13,19 +13,30 @@ Then open http://localhost:3000.
 
 ## Change what it says
 
-Everything visitors read is in two files:
+Almost everything visitors read is in two files:
 
-- `src/content/profile.ts`: your name, introduction, skills and contact details. Empty contact details are hidden.
-- `src/content/projects.ts`: the projects. The home page shows them in groups: those with a recreated screen, live,
-  launching soon, then the rest. Inside a group they keep the order of the file.
+- `src/content/profile.ts`: your name, introduction, skills, experience and contact details. Empty contact details are
+  hidden.
+- `src/content/projects.ts`: the projects. Each belongs to a group: web apps, websites, bootcamp or personal. Inside a
+  group they keep the order of the file. The websites are a carousel that starts with the middle one, and visitors can
+  shuffle it. The groups' titles are in `src/lib/content.ts`.
 
-**Add your contact details first.** Until you do, GitHub is the only way to reach you. For a CV, put the
-file in `public/` and set `cv: "/cv.pdf"`.
+**When you find a job,** also change the last lines of every page, "Hiring? Get in touch.", in
+`src/components/SiteFooter.tsx`.
 
-**When a site launches,** change its `status` from `"soon"` to `"live"` and add its `url`.
+**To offer your CV,** put the file in `public/` and set `cv: "/cv.pdf"`. Everything in it becomes public, such as a
+phone number.
 
-**To add a project,** copy an entry and edit it. Pictures go in `public/work/`. For an internal project,
-write a `caseStudy` and a `note` explaining why there's no demo. `npm test` tells you what's missing.
+**To name the company you work for,** change `place` under `experience`, and take the name off
+`private-terms.local.txt`.
+
+**When a site launches,** or its link is ready, change its `status` from `"soon"` or `"pending"` to `"live"` and add
+its `url`.
+
+**To add a project,** copy an entry and edit it. Give it a `color` of its own: its card is one solid block
+of it. Pictures go in `public/work/`. Without one, the card shows the project's name in large letters. Web apps are
+shown larger, and `mock` puts a recreated screen from `src/components/mocks/` inside. For an internal
+project, write a `caseStudy` and a `note` explaining why there's no demo. `npm test` tells you what's missing.
 
 ## Before you publish
 
@@ -53,4 +64,11 @@ links show a picture.
 | `src/app/` | The pages |
 | `src/components/` | Shared parts of the pages |
 | `src/components/mocks/` | The recreated screens. Each `*-state.ts` file holds the behaviour, apart from the drawing |
-| `tests/` | Tests for the content rules, the recreated screens and the site check |
+| `src/lib/smoke/` | The black smoke that follows the pointer. `controller.ts` decides when and where, `engine.ts` draws it |
+| `tests/` | Tests for the content rules, the colours, the carousel, the smoke, the recreated screens and the site check |
+
+## The opening
+
+The home page starts with "Hello, I am …", which then opens into the page. `src/components/Opening.tsx` decides when it
+plays, and the end of `src/app/globals.css` holds the animation. It plays when somebody arrives or reloads, and any key,
+press or scroll skips it.
