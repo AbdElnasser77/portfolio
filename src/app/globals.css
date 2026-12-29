@@ -114,7 +114,7 @@
   --veil: 0.5;
   position: relative;
 
-  > span {
+  > [data-words] {
     position: absolute;
     inset: 0;
     z-index: -1;
@@ -123,7 +123,7 @@
     pointer-events: none;
   }
 
-  > span::before {
+  > [data-words]::before {
     content: attr(data-words);
     color: transparent;
     background: var(--color-paper);
@@ -211,15 +211,112 @@
   }
 }
 
+/*
+  The tabs over the projects. The names are white, and the blend turns them black wherever there's no pill behind them.
+  So each letter changes just as the pill passes it. On paper and without JavaScript, all panels show.
+*/
+.tab-list {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-wrap: wrap;
+  padding: 0.25rem;
+  border: 1px solid var(--color-ink);
+  border-radius: 1.85rem;
+  background: var(--color-paper);
+
+  > button {
+    position: relative;
+    /* On a phone they take two rows, and fill both. */
+    flex: 1 0 auto;
+    min-height: 3rem;
+    padding-inline: clamp(1rem, 4.2vw, 1.6rem);
+    border-radius: 99px;
+    cursor: pointer;
+    font-size: 1.125rem;
+    font-weight: 600;
+
+    &:not([aria-selected="true"]):hover .tab-name {
+      text-decoration: underline;
+      text-decoration-thickness: 0.09em;
+      text-underline-offset: 0.25em;
+    }
+
+    &[aria-selected="true"] .tab-pill {
+      display: block;
+    }
+  }
+}
+
+.tab-pill {
+  display: none;
+  position: absolute;
+  inset: 0;
+  border-radius: 99px;
+  background: #000;
+}
+
+.tab-name {
+  position: relative;
+  z-index: 1;
+  color: #fff;
+  mix-blend-mode: difference;
+}
+
+.tab-panel[data-shown="false"] {
+  display: none;
+}
+
+/* The tab above already says it. */
+.tab-title {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media print, (scripting: none) {
+  .tab-list {
+    display: none;
+  }
+
+  .tab-panel {
+    display: block !important;
+
+    + .tab-panel {
+      margin-top: 5rem;
+    }
+  }
+
+  .tab-title {
+    position: static;
+    width: auto;
+    height: auto;
+    clip-path: none;
+  }
+}
+
 /* Windows high contrast themes can be light or dark, so the diagram follows the theme. */
 @media (forced-colors: active) {
+  .tab-name {
+    color: ButtonText;
+    mix-blend-mode: normal;
+  }
+
+  .tab-list > [aria-selected="true"] {
+    outline: 3px solid Highlight;
+    outline-offset: -3px;
+  }
+
   /* Every card gets the same colour here, so they need an edge. */
   .fan article {
     border: 1px solid;
   }
 
   /* These themes would give its words a colour. */
-  .veil-ink > span {
+  .veil-ink > [data-words] {
     display: none;
   }
 
@@ -278,127 +375,95 @@
 }
 
 /*
-  The opening: "Hello, I am …" in large letters. Then the name moves up into the header, and the headline grows out of
-  the place it leaves. Opening.tsx decides when it plays. The name is the header's own, so it lands exactly.
+  The opening. "Hello." stands alone in huge letters, then takes its place in "Hello, I am …". That goes up in smoke,
+  the name flies into the header, and the page comes out of the smoke. Opening.tsx decides when it plays,
+  OpeningMotion.tsx moves everything, and here is only what has to be there from the first moment.
 */
-.opening-only {
+.opening-stage {
   display: none;
 }
 
 .opening {
-  --grow: cubic-bezier(0.65, 0, 0.15, 1);
-
-  .opening-only {
-    display: inline;
-  }
-
-  .opening-name {
-    /* How much larger the name is at first, and how far down. */
-    --size: 1.55;
-    /* In a very low window, still far enough for "Hello," to fit above it. */
-    --down: max(42svh, calc(var(--size) * 2.5rem));
-    --across: 0em;
-    transform-origin: 0 100%;
+  .opening-stage {
+    --pad: clamp(1.25rem, 5vw, 3rem);
+    /* The name fills the line on a phone. The last limit is for very low windows. */
+    --line: min(calc((100cqw - 2 * var(--pad)) / 10.4), 6.6rem, 19cqh);
+    --big: min(30cqw, 21rem, 52cqh);
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    overflow: clip;
+    pointer-events: none;
+    container-type: size;
     white-space: nowrap;
-    animation: opening-move 800ms var(--grow) 1650ms both;
+    /* Like the header's name, so the two fit exactly. */
+    line-height: 1.2;
   }
 
-  .opening-hello,
-  .opening-i-am {
+  /* Both start where the page's own words start. */
+  .opening-big,
+  .opening-lines {
+    position: absolute;
+    top: 50%;
+    left: max(var(--pad), calc((100cqw - 76rem) / 2 + var(--pad)));
+  }
+
+  .opening-big {
+    margin-top: -0.6em;
+    /* Large letters look as if they started further right. */
+    margin-left: -0.06em;
+    font-size: var(--big);
+    transform-origin: 0 0;
+  }
+
+  .opening-lines {
+    margin-top: -1.2em;
+    font-size: var(--line);
+
+    > p {
+      width: fit-content;
+      opacity: 0;
+    }
+  }
+
+  .opening-letter {
+    display: inline-block;
+    position: relative;
+    animation: opening-letter 1100ms cubic-bezier(0.16, 1, 0.3, 1) calc(120ms + var(--i) * 60ms) both;
+  }
+
+  [data-opening="comma"] {
     position: absolute;
     left: 0;
-    bottom: calc(100% - 0.55rem);
-    animation: opening-in 450ms ease-out both, opening-out 250ms ease-in 1600ms forwards;
-  }
-
-  .opening-hello {
-    bottom: calc(100% + 0.675rem);
-  }
-
-  .opening-i-am {
-    animation-delay: 450ms, 1600ms;
-  }
-
-  .opening-me {
-    animation: opening-in 450ms ease-out 550ms both;
-  }
-
-  .opening-headline {
-    transform-origin: 0 0;
-    animation: opening-unfold 900ms var(--grow) 1750ms both;
-  }
-
-  .opening-late {
-    animation: opening-in 500ms ease-out 2350ms both;
-  }
-
-  /* While something fades in, its veil lies over the words next to it. So here only what's inside fades. */
-  .opening-late.veil {
-    animation: none;
-
-    > * {
-      animation: opening-in 500ms ease-out 2350ms both;
-    }
-  }
-
-  @media (min-width: 23rem) {
-    .opening-name {
-      --size: 1.85;
-    }
-  }
-
-  /* Wide enough for "I am" and the name on one line. */
-  @media (min-width: 40rem) {
-    .opening-name {
-      --size: 2.6;
-      --across: 2.24em;
-    }
-
-    .opening-hello {
-      left: calc(-1 * var(--across));
-      bottom: calc(100% - 0.4rem);
-    }
-
-    .opening-i-am {
-      left: calc(-1 * var(--across));
-      bottom: auto;
-    }
-  }
-
-  @media (min-width: 60rem) {
-    .opening-name {
-      --size: 3.9;
-    }
-  }
-
-  @media (min-width: 80rem) {
-    .opening-name {
-      --size: 5;
-    }
-  }
-}
-
-@keyframes opening-move {
-  from {
-    transform: translate(calc(var(--across) * var(--size)), var(--down)) scale(var(--size));
-  }
-}
-
-@keyframes opening-in {
-  from {
     opacity: 0;
   }
-}
 
-@keyframes opening-out {
-  to {
+  [data-name],
+  [data-headline],
+  .opening-late:not(.veil),
+  .opening-late.veil > * {
     opacity: 0;
+  }
+
+  /* The veils wait for the words they belong to. */
+  .veil::before,
+  .veil-ink > [data-words] {
+    transition: opacity 900ms 1000ms;
+  }
+
+  &:not(.curtain-up) {
+    .veil::before,
+    .veil-ink > [data-words] {
+      opacity: 0;
+    }
   }
 }
 
-@keyframes opening-unfold {
+@keyframes opening-letter {
   from {
     opacity: 0;
-    transform: scale(0.35);
+    transform: translateY(38%) rotate(5deg);
+    filter: blur(0.09em);
   }
 }

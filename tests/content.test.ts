@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { profile } from "@/content/profile";
 import { projects } from "@/content/projects";
 import type { CaseStudy, Profile, Project } from "@/content/types";
-import { GROUPS, contactLinks, months, period, problemsWith, projectsUsing, statusLabel } from "@/lib/content";
+import { GROUPS, TABS, contactLinks, months, period, problemsWith, projectsUsing, statusLabel } from "@/lib/content";
 
 const caseStudy: CaseStudy = {
   problem: ["A problem."],
@@ -47,6 +47,17 @@ describe("the real content", () => {
 
   it("puts something in every group", () => {
     for (const { id, title } of GROUPS) expect(projects.filter((p) => p.group === id), title).not.toHaveLength(0);
+  });
+});
+
+describe("the tabs", () => {
+  it("show every group once", () => {
+    expect(TABS.flatMap((t) => t.groups).sort()).toEqual(GROUPS.map((g) => g.id).sort());
+  });
+
+  it("have addresses that no project uses", () => {
+    const ids = [...TABS.map((t) => t.id), ...projects.map((p) => p.slug)];
+    expect(new Set(ids).size).toBe(ids.length);
   });
 });
 

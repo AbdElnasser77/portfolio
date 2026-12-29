@@ -13,7 +13,8 @@ import {
   nextTier,
   type Tier,
 } from "./math";
-import { emit, listen, puff, smokeSwitch, type Emitter } from "./signals";
+import { plume } from "./plume";
+import { listen, puff, smokeSwitch, type Emitter } from "./signals";
 
 /** The smoke never starts, and isn't even downloaded, while one of these is true. */
 const BLOCKERS = ["(prefers-reduced-motion: reduce)", "(prefers-contrast: more)", "(forced-colors: active)"];
@@ -44,7 +45,6 @@ export function startSmoke(host: HTMLElement): () => void {
   let failed = false;
   let losses = 0;
   let tier: Tier = coarse.matches || (navigator.hardwareConcurrency || 8) <= 4 ? "low" : "high";
-  let arrived = false;
 
   let frameId = 0;
   let last = 0;
@@ -57,15 +57,22 @@ export function startSmoke(host: HTMLElement): () => void {
   let clearing = 0;
   let gustLeft = 0;
 
-  const pointer = { x: 0, y: 0, at: 0, target: null as Element | null, seen: false };
+  const pointer = { x: 0, y: 0, at: 0, target: null as Element | null };
   /** Where the trail has been drawn up to, and how far the page has scrolled since, in window heights. */
   let drawn: { x: number; y: number; scrolled: number } | null = null;
   let pieces: Piece[] = [];
   const emitters = new Map<Emitter, number>();
+  /** The home page's first screen, which has smoke of its own for as long as it's in view. */
+  const hero = document.querySelector("[data-plume]");
+  let heroInView = false;
+  let heroSeconds = 0;
 
   const blocked = () => blockers.some((b) => b.matches);
   const wanted = () => !signal.aborted && !failed && !blocked() && smokeSwitch.read() !== "off";
   const active = () => engine !== null && wanted();
+  /** The opening holds the hero's smoke back until it has said its words. */
+  const held = () => document.documentElement.matches(".opening:not(.curtain-up)");
+  const heroSmokes = () => heroInView && active() && !held();
 
   /** Loads or drops the engine, whichever fits the visitor's settings right now. */
   async function sync() {
@@ -77,7 +84,8 @@ export function startSmoke(host: HTMLElement): () => void {
       clearing = CLEARING.seconds;
       return;
     }
-    if (engine || loading) return;
+    if (engine) return startHero();
+    if (loading) return;
 
     loading = true;
     const made = await import("./engine")
@@ -88,8 +96,14 @@ export function startSmoke(host: HTMLElement): () => void {
     if (!made) return fail();
     engine = made;
     engine.resize({ width: host.clientWidth, height: host.clientHeight });
+    // Drawn once unseen, because the first time makes a slow phone pause, and that would show once the smoke rises.
+    engine.step({ dt: 1 / 60, keep: 1, shift: 0, splats: [] });
     if (smokeSwitch.read() === "hidden") smokeSwitch.set("on");
-    arrive();
+    startHero();
+  }
+
+  function startHero() {
+    if (heroSmokes()) wake();
   }
 
   function drop() {
@@ -148,7 +162,7 @@ export function startSmoke(host: HTMLElement): () => void {
     const height = host.clientHeight;
     const shift = (window.scrollY - scrollY) / height;
     scrollY = window.scrollY;
-    const splats = [...sources(dt, height), ...trail(dt, height, shift)];
+    const splats = [...rising(dt, height), ...sources(dt, height), ...trail(dt, height, shift)];
     clearing = Math.max(0, clearing - dt);
     const keep = keepFor(dt, clearing > 0 ? CLEARING.speed : 1);
 
@@ -157,7 +171,7 @@ export function startSmoke(host: HTMLElement): () => void {
     thickest = Math.min(MAX_DENSITY, fade(thickest, keep) + splats.reduce((sum, s) => sum + s.density, 0));
     // A pointer that has only just moved may be starting a trail.
     const settled = performance.now() - pointer.at > NEW_TRAIL_MS;
-    if (thickest === 0 && emitters.size === 0 && pieces.length === 0 && settled) sleep();
+    if (thickest === 0 && emitters.size === 0 && pieces.length === 0 && settled && !heroSmokes()) sleep();
   }
 
   /** Lowers the quality, or stops for good, when this computer can't keep up. */
@@ -219,6 +233,13 @@ export function startSmoke(host: HTMLElement): () => void {
     return splats;
   }
 
+  function rising(dt: number, height: number): Splat[] {
+    heroSeconds = heroSmokes() ? heroSeconds + dt : 0;
+    if (heroSeconds === 0) return [];
+    // Smoke per second becomes smoke per frame.
+    return plume(heroSeconds, hero!.getBoundingClientRect(), height).map((s) => ({ ...s, density: s.density * dt }));
+  }
+
   function sources(dt: number, height: number): Splat[] {
     const splats: Splat[] = [];
     for (const [emitter, elapsed] of emitters) {
@@ -259,25 +280,8 @@ export function startSmoke(host: HTMLElement): () => void {
       gustLeft = 0.4;
       clearing = 0.8;
     },
+    begin: startHero,
   });
-
-  /** A wisp beside the headline, so people see there is smoke before they move. */
-  function arrive() {
-    if (arrived) return;
-    arrived = true;
-    const headline = document.querySelector("[data-wisp]");
-    if (!headline || pointer.seen || window.scrollY > 100) return;
-    emit({
-      place() {
-        const box = headline.getBoundingClientRect();
-        return { x: box.left + box.width * 0.7, y: box.bottom };
-      },
-      seconds: 1.4,
-      density: 3.4,
-      rise: 0.3,
-      radius: 0.045,
-    });
-  }
 
   const on = <K extends keyof WindowEventMap>(type: K, handler: (event: WindowEventMap[K]) => void) =>
     window.addEventListener(type, handler, { passive: true, signal });
@@ -287,7 +291,7 @@ export function startSmoke(host: HTMLElement): () => void {
     if (e.pointerType === "touch" || (e.clientX === pointer.x && e.clientY === pointer.y)) return;
     const now = performance.now();
     const continues = drawn !== null && now - pointer.at < NEW_TRAIL_MS;
-    Object.assign(pointer, { x: e.clientX, y: e.clientY, at: now, target: e.target instanceof Element ? e.target : null, seen: true });
+    Object.assign(pointer, { x: e.clientX, y: e.clientY, at: now, target: e.target instanceof Element ? e.target : null });
     if (!isCalm(pointer.target)) wake();
     if (!continues || !drawn) drawn = { x: e.clientX, y: e.clientY, scrolled: 0 };
   });
@@ -340,6 +344,16 @@ export function startSmoke(host: HTMLElement): () => void {
   );
   if (coarse.matches) document.querySelectorAll("[data-tray]").forEach((tray) => trayWatcher.observe(tray));
 
+  // The hero stops smoking a little before it's gone, so the page can go back to sleep while people read on.
+  const heroWatcher = new IntersectionObserver(
+    ([entry]) => {
+      heroInView = entry.isIntersecting;
+      startHero();
+    },
+    { rootMargin: "-20% 0px 0px" },
+  );
+  if (hero) heroWatcher.observe(hero);
+
   let resizing: ReturnType<typeof setTimeout>;
   const sizeWatcher = new ResizeObserver(() => {
     clearTimeout(resizing);
@@ -352,7 +366,7 @@ export function startSmoke(host: HTMLElement): () => void {
     () => {
       if (document.hidden) sleep();
       // Smoke that was asked for while the page was in a background tab.
-      else if (emitters.size > 0) wake();
+      else if (emitters.size > 0 || heroSmokes()) wake();
     },
     { signal },
   );
@@ -382,7 +396,7 @@ export function startSmoke(host: HTMLElement): () => void {
   return () => {
     ending.abort();
     clearTimeout(resizing);
-    [trayWatcher, sizeWatcher].forEach((w) => w.disconnect());
+    [trayWatcher, heroWatcher, sizeWatcher].forEach((w) => w.disconnect());
     unwatch();
     unlisten();
     drop();

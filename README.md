@@ -19,7 +19,8 @@ Almost everything visitors read is in two files:
   hidden.
 - `src/content/projects.ts`: the projects. Each belongs to a group: web apps, websites, bootcamp or personal. Inside a
   group they keep the order of the file. The websites are a carousel that starts with the middle one, and visitors can
-  shuffle it. The groups' titles are in `src/lib/content.ts`.
+  shuffle it. The groups' titles, and the tabs they are shown in, are in `src/lib/content.ts`. A link can open a tab or
+  a project in it, such as `/#websites` or `/#rose-app`.
 
 **When you find a job,** also change the last lines of every page, "Hiring? Get in touch.", in
 `src/components/SiteFooter.tsx`.
@@ -64,11 +65,20 @@ links show a picture.
 | `src/app/` | The pages |
 | `src/components/` | Shared parts of the pages |
 | `src/components/mocks/` | The recreated screens. Each `*-state.ts` file holds the behaviour, apart from the drawing |
-| `src/lib/smoke/` | The black smoke that follows the pointer. `controller.ts` decides when and where, `engine.ts` draws it |
+| `src/lib/smoke/` | The black smoke. `plume.ts` is the hero's own, `controller.ts` decides when and where there is any, `engine.ts` draws it |
+| `src/lib/motion.ts` | GSAP, set up once for the whole site |
 | `tests/` | Tests for the content rules, the colours, the carousel, the smoke, the recreated screens and the site check |
 
 ## The opening
 
-The home page starts with "Hello, I am …", which then opens into the page. `src/components/Opening.tsx` decides when it
-plays, and the end of `src/app/globals.css` holds the animation. It plays when somebody arrives or reloads, and any key,
-press or scroll skips it.
+The home page starts with "Hello.", which becomes "Hello, I am …" and then goes up in smoke, and the page comes out of
+it. It plays when somebody arrives or reloads, and any key, press or scroll skips it.
+
+`src/components/Opening.tsx` decides when it plays, and `src/components/OpeningMotion.tsx` moves it. **To make it longer
+or shorter,** change `ALONE` and `STAY` there: the seconds "Hello." stands alone, and the seconds the whole sentence
+stays.
+
+## Motion
+
+Anything on a page can move as it's scrolled into view. Give it `data-motion` with one of the names listed in
+`src/components/Motion.tsx`. Visitors who asked their device for less motion get none of it, and no opening or smoke.

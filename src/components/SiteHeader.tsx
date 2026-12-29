@@ -8,25 +8,14 @@ const SECTIONS = [
   { label: "Contact", href: "/#contact" },
 ];
 
-/** The name opens the site as "Hello, I am …" in large letters, then takes its place here. See Opening.tsx. */
+/** The opening's large "Hello, I am …" ends with the name landing here. See Opening.tsx. */
 export function SiteHeader() {
   return (
-    // As wide as the window, so what it clips during the opening is never seen being cut.
+    // On a phone, the veils reach past the edge of the window.
     <header className="overflow-x-clip">
       <div className="shell flex flex-wrap items-center justify-between gap-x-6 gap-y-1 py-5">
-        <a href="/" className="opening-name veil heading py-2">
-          <span aria-hidden="true" className="opening-only opening-hello">
-            Hello,
-          </span>
-          <span aria-hidden="true" className="opening-only opening-i-am">
-            I am
-          </span>
-          <span className="opening-me">
-            {profile.name}
-            <span aria-hidden="true" className="opening-only">
-              .
-            </span>
-          </span>
+        <a href="/" className="veil heading py-2">
+          <span data-name>{profile.name}</span>
         </a>
         <div className="opening-late veil md:ml-auto">
           <SmokeSwitch />

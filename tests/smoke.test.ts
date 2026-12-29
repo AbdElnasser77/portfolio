@@ -1,7 +1,8 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { CLEARING, GROWING, MAX_DENSITY, bufferSize, clampStep, fade, gridSize, growth, keepFor, median, nextTier } from "@/lib/smoke/math";
-import { FRAGMENTS, VERTEX } from "@/lib/smoke/shaders";
-import { emit, gust, listen, puff, smokeSwitch } from "@/lib/smoke/signals";
+import { CLEARING, GROWING, MAX_DENSITY, MOST_PIECES, bufferSize, clampStep, fade, gridSize, growth, keepFor, median, nextTier } from "@/lib/smoke/math";
+import { plume } from "@/lib/smoke/plume";
+import { FRAGMENTS, MAX_SPLATS, VERTEX } from "@/lib/smoke/shaders";
+import { begin, emit, gust, listen, puff, smokeSwitch } from "@/lib/smoke/signals";
 
 describe("fading", () => {
   const secondsToClear = (fps: number, speed = 1) => {
@@ -55,6 +56,37 @@ describe("the trail", () => {
   it("stops adding smoke once it has grown", () => {
     expect(growth(GROWING, 1).share).toBe(0);
     expect(growth(GROWING * 5, 1).radius).toBe(growth(GROWING, 1).radius);
+  });
+});
+
+describe("the hero's smoke", () => {
+  const wide = { left: 100, top: 90, width: 1200, height: 800 };
+  const narrow = { left: 0, top: 140, width: 390, height: 1100 };
+  const seconds = Array.from({ length: 400 }, (_, i) => i / 4);
+
+  it("starts from nothing", () => {
+    for (const s of plume(0, wide, 900)) expect(s.density).toBe(0);
+  });
+
+  it("never stops for long, and never blows harder than the air may move", () => {
+    for (const box of [wide, narrow]) {
+      for (const t of seconds.slice(8)) {
+        const splats = plume(t, box, 900);
+        expect(splats.reduce((sum, s) => sum + s.density, 0)).toBeGreaterThan(0.3);
+        for (const { wind } of splats) if (wind) expect(Math.hypot(...wind.speed)).toBeLessThan(4);
+      }
+    }
+  });
+
+  it("rises from the lower edge of the hero, or of the window while the hero is longer", () => {
+    for (const t of seconds) {
+      for (const { from } of plume(t, wide, 1000)) expect(from[1]).toBeCloseTo(0.11, 0.9);
+      for (const { from } of plume(t, narrow, 844)) expect(Math.abs(from[1])).toBeLessThan(0.05);
+    }
+  });
+
+  it("leaves room for the pointer's trail and for the letters that go up in smoke", () => {
+    expect(plume(5, wide, 900).length + MOST_PIECES).toBeLessThanOrEqual(MAX_SPLATS - 7);
   });
 });
 
@@ -115,11 +147,12 @@ describe("asking for smoke", () => {
   it("does nothing while there is no smoke", () => {
     expect(() => puff(1, 2)()).not.toThrow();
     expect(() => gust()).not.toThrow();
+    expect(() => begin()).not.toThrow();
   });
 
   it("reaches the smoke until it stops listening", () => {
     const stop = vi.fn();
-    const smoke = { emit: vi.fn(() => stop), gust: vi.fn() };
+    const smoke = { emit: vi.fn(() => stop), gust: vi.fn(), begin: vi.fn() };
     const unlisten = listen(smoke);
     const source = { place: () => null, seconds: 1, density: 1, rise: 1, radius: 1 };
     emit(source)();

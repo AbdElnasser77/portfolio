@@ -15,6 +15,7 @@ export interface Emitter {
 interface Listener {
   emit: (emitter: Emitter) => () => void;
   gust: () => void;
+  begin: () => void;
 }
 
 let listener: Listener | null = null;
@@ -36,6 +37,9 @@ export const puff = (x: number, y: number) =>
 
 /** Wind from the left that clears the air. */
 export const gust = () => listener?.gust();
+
+/** The opening no longer holds back the hero's own smoke. */
+export const begin = () => listener?.begin();
 
 /*
   The switch in the header. It stays hidden until the smoke is known to work, so the server and the first render

@@ -10,7 +10,7 @@ export const profile: Profile = {
   role: "Software engineer",
   headline: "I build websites and full stack apps.",
   intro:
-    "I’m Ahmed AbdElnasser, a software engineer. I built almost everything here on my own, and I’m looking for a team to join. One project runs inside a company, so I rebuilt small parts of it for you to try.",
+    "I’m Ahmed AbdElnasser, a flexible software engineer. I build my projects, optimize them, and own them from start to finish. Now I’m looking for a team to join.",
 
   about: [
     "I work on the whole product: the screens people use, the server behind them, the database, and getting it online.",

@@ -142,8 +142,12 @@ function Fact({ term, children }: { term: string; children: React.ReactNode }) {
 function Part({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section className="mt-16 grid gap-x-12 gap-y-6 md:mt-24 lg:grid-cols-[1fr_3fr]">
-      <h2 className="veil heading h-fit w-fit text-2xl md:text-3xl">{title}</h2>
-      <div className="min-w-0">{children}</div>
+      <h2 data-motion="title" className="veil heading h-fit w-fit text-2xl md:text-3xl">
+        {title}
+      </h2>
+      <div data-motion="rise" className="min-w-0">
+        {children}
+      </div>
     </section>
   );
 }

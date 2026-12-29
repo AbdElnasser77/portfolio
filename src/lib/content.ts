@@ -15,12 +15,19 @@ export function statusLabel(status: ProjectStatus): string {
   return LABELS[status];
 }
 
-/** The groups on the home page, in order. */
+/** The groups on the home page. */
 export const GROUPS: { id: ProjectGroup; title: string; text: string }[] = [
   { id: "apps", title: "Web apps", text: "Tools for people at work. Try them here." },
   { id: "websites", title: "Websites", text: "Sites for companies, clinics and clubs." },
-  { id: "bootcamp", title: "Elevate bootcamp", text: "Front ends built with Angular." },
+  { id: "bootcamp", title: "Course work", text: "Angular front ends from the Elevate bootcamp." },
   { id: "personal", title: "Personal", text: "My own ideas. More to come." },
+];
+
+/** The tabs they are shown in, in order. A tab's id is also its address, such as /#websites. */
+export const TABS: { id: string; title: string; groups: ProjectGroup[] }[] = [
+  { id: "web-apps", title: "Web apps", groups: ["apps"] },
+  { id: "websites", title: "Websites", groups: ["websites"] },
+  { id: "personal", title: "Personal & course work", groups: ["personal", "bootcamp"] },
 ];
 
 export interface ContactLink {

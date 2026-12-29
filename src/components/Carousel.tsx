@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { away, pile, placeOf, pose } from "@/lib/carousel";
+import { mayMove } from "@/lib/motion";
 import { shuffled } from "@/lib/shuffle";
 import { emit } from "@/lib/smoke/signals";
 
@@ -29,11 +30,20 @@ export function Carousel({ label, slides, children }: { label: string; slides: S
   const [swiping, setSwiping] = useState(false);
   const [shuffling, setShuffling] = useState<0 | 1 | 2>(0);
   const [news, setNews] = useState("");
+  // The cards wait in one pile while nobody sees them, and are dealt as they come into view.
+  const [piled, setPiled] = useState(false);
   const stage = useRef<HTMLUListElement>(null);
   const swipe = useRef<{ x: number; at: number; width: number; moved: boolean } | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   useEffect(() => () => clearTimeout(timer.current), []);
+
+  useEffect(() => {
+    if (!mayMove()) return;
+    const watcher = new IntersectionObserver(([entry]) => setPiled(!entry.isIntersecting), { rootMargin: "0px 0px -15%" });
+    watcher.observe(stage.current!);
+    return () => watcher.disconnect();
+  }, []);
 
   const nameAt = (n: number, places = order) => slides[places[placeOf(n, count)]].name;
 
@@ -70,7 +80,7 @@ export function Carousel({ label, slides, children }: { label: string; slides: S
       setShuffling(0);
       setNews(`Shuffled. ${nameAt(0, next)}, 1 of ${count}`);
     };
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return deal();
+    if (!mayMove()) return deal();
     setShuffling(1);
     timer.current = setTimeout(() => {
       setShuffling(2);
@@ -184,7 +194,7 @@ export function Carousel({ label, slides, children }: { label: string; slides: S
       >
         {slides.map((slide, i) => {
           const offset = away(order.indexOf(i), front + pull, count);
-          const { x, y, turn, scale, opacity, layer } = shuffling ? pile(offset, shuffling) : pose(offset, count);
+          const { x, y, turn, scale, opacity, layer } = shuffling || piled ? pile(offset, shuffling || 1) : pose(offset, count);
           return (
             <li
               key={slide.id}

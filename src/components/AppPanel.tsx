@@ -11,6 +11,7 @@ export function AppPanel({ project }: { project: Project }) {
     <article
       id={slug}
       data-tray
+      data-motion="panel"
       className="grid scroll-mt-6 break-inside-avoid gap-x-12 gap-y-8 rounded-2xl p-4 sm:p-8 lg:grid-cols-[1fr_2fr] lg:p-10"
       style={{ background: color, color: textOn(color) }}
     >
